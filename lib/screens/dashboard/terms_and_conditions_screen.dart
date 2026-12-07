@@ -45,7 +45,7 @@ class TermsAndConditionsScreen extends StatelessWidget {
                   SizedBox(width: size(10)),
                   Expanded(
                     child: Text(
-                      "By registering and using the KUPAN Vendor App, you agree to these terms.",
+                      "By registering and using the KUPAN Partner App, you agree to these terms.",
                       style: TextStyle(
                         fontSize: size(13),
                         color: ColorConst.primary,
@@ -61,37 +61,37 @@ class TermsAndConditionsScreen extends StatelessWidget {
               number: "1",
               title: "Accurate Information & Onboarding",
               content:
-                  "Vendors must provide genuine, complete, and up-to-date business details, outlet locations, contact information, and valid business registration/tax documents during registration and profile updates.",
+                  "Partners must provide genuine, complete, and up-to-date business details, outlet locations, contact information, and valid business registration/tax documents during registration and profile updates.",
             ),
             _section(
               number: "2",
-              title: "Verification & Admin Approval",
+              title: "Verification & Kupan Approval",
               content:
-                  "All vendor profiles, outlets, and created coupons are subject to prior review, verification, and approval by the KUPAN Admin team. Only approved outlets and verified coupons will be published and made visible to customers on the KUPAN platform.",
+                  "All partner profiles, outlets, and created coupons are subject to prior review, verification, and approval by the KUPAN Admin team. Only approved outlets and verified coupons will be published and made visible to customers on the KUPAN platform.",
             ),
             _section(
               number: "3",
               title: "Genuine Offers & Transparency",
               content:
-                  "Vendors must provide the advertised discount, freebie, or promotional offer exactly as specified in the approved coupon. Misleading pricing, hidden mandatory charges, or altering terms at the outlet without prior notice is strictly prohibited.",
+                  "Partners must provide the advertised discount, freebie, or promotional offer exactly as specified in the approved coupon. Misleading pricing, hidden mandatory charges, or altering terms at the outlet without prior notice is strictly prohibited.",
             ),
             _section(
               number: "4",
               title: "Coupon Redemption & Acceptance",
               content:
-                  "• Vendors and their staff must honour active and valid coupons presented by customers through the official KUPAN app during the stated validity period, active days, and opening hours.\n• Coupons have no cash value and cannot be exchanged for physical currency.\n• Redemptions must be verified strictly using the designated in-app scanning mechanism.",
+                  "• Partners and their staff must honour active and valid coupons presented by customers through the official KUPAN app during the stated validity period, active days, and opening hours.\n• Coupons have no cash value and cannot be exchanged for physical currency.\n• Redemptions must be verified strictly using the designated in-app scanning mechanism.",
             ),
             _section(
               number: "5",
               title: "Taxes & Statutory Compliance",
               content:
-                  "Vendors are solely responsible for calculating, collecting, and remitting any applicable government taxes (including GST and local levies) on the final discounted bill amount. KUPAN operates solely as a discovery and promotional technology platform.",
+                  "Partners are solely responsible for calculating, collecting, and remitting any applicable government taxes (including GST and local levies) on the final discounted bill amount. KUPAN operates solely as a discovery and promotional technology platform.",
             ),
             _section(
               number: "6",
               title: "Product & Service Responsibility",
               content:
-                  "Vendors bear full legal and operational responsibility for their products, services, quality, food safety, pricing, hygienic standards, licensing (such as FSSAI, Shop & Establishment, etc.), and customer service. KUPAN shall not be liable for any claims, damages, or disputes arising between vendors and customers.",
+                  "Partners bear full legal and operational responsibility for their products, services, quality, food safety, pricing, hygienic standards, licensing (such as FSSAI, Shop & Establishment, etc.), and customer service. KUPAN shall not be liable for any claims, damages, or disputes arising between partners and customers.",
             ),
             _section(
               number: "7",
@@ -103,7 +103,7 @@ class TermsAndConditionsScreen extends StatelessWidget {
               number: "8",
               title: "Right to Audit, Suspension & Termination",
               content:
-                  "KUPAN reserves the unconditional right to reject, restrict, pause, or permanently terminate any vendor account, or remove specific coupons without prior notice, if the vendor breaches these terms, engages in fraudulent behavior, or receives repetitive customer complaints.",
+                  "KUPAN reserves the unconditional right to reject, restrict, pause, or permanently terminate any partner account, or remove specific coupons without prior notice, if the partner breaches these terms, engages in fraudulent behavior, or receives repetitive customer complaints.",
             ),
             _section(
               number: "9",
@@ -115,7 +115,7 @@ class TermsAndConditionsScreen extends StatelessWidget {
               number: "10",
               title: "Contact & Support",
               content:
-                  "For questions, disputes, or vendor support:\n• Email: support@kupanapp.com / inquiry@kupanapp.com\n• Website: www.kupanapp.com",
+                  "For questions, disputes, or partner support:\n• Email: support@kupanapp.com / inquiry@kupanapp.com\n• Website: www.kupanapp.com",
             ),
             SizedBox(height: size(20)),
             Center(

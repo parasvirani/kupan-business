@@ -31,6 +31,13 @@ class _CitySheetState extends State<CitySheet> with TickerProviderStateMixin {
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
     _animationController.forward();
+    searchController.addListener(() {
+      if (mounted && searchQuery != searchController.text) {
+        setState(() {
+          searchQuery = searchController.text;
+        });
+      }
+    });
   }
 
   @override

@@ -16,7 +16,9 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -453,6 +455,86 @@ class _AddOutletScreenState extends State<AddOutletScreen> {
           _showNotification('Logo upload failed. Please try again.');
           return;
         }
+      }
+
+      // 2b. Validate pincode against selected State & City
+      final zip = _zipCtrl.text.trim();
+      final selectedStateName = (controller.selectedState?.name ?? '').toLowerCase();
+      final selectedCityName = (controller.selectedCity?.name ?? '').toLowerCase();
+      if (zip.length == 6) {
+        try {
+          final pinRes = await http
+              .get(Uri.parse('https://api.postalpincode.in/pincode/$zip'))
+              .timeout(const Duration(seconds: 6));
+          if (pinRes.statusCode == 200) {
+            final decoded = jsonDecode(pinRes.body);
+            if (decoded is List && decoded.isNotEmpty) {
+              final entry = decoded[0];
+              if (entry['Status'] == 'Error' ||
+                  entry['PostOffice'] == null ||
+                  (entry['PostOffice'] as List).isEmpty) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Please enter a valid 6-digit Indian pincode.'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+                return;
+              }
+              final postOffices = entry['PostOffice'] as List;
+              final matches = postOffices.any((po) {
+                final st = (po['State'] ?? '').toString().toLowerCase();
+                final dist = (po['District'] ?? '').toString().toLowerCase();
+                final reg = (po['Region'] ?? '').toString().toLowerCase();
+                final div = (po['Division'] ?? '').toString().toLowerCase();
+                final stateOk = selectedStateName.isEmpty || st == selectedStateName;
+                final cityOk = selectedCityName.isEmpty ||
+                    dist.contains(selectedCityName) ||
+                    selectedCityName.contains(dist) ||
+                    reg.contains(selectedCityName) ||
+                    div.contains(selectedCityName);
+                return stateOk && cityOk;
+              });
+              if (!matches) {
+                final actualCity = postOffices.first['District'] ?? '';
+                final actualState = postOffices.first['State'] ?? '';
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Pincode $zip belongs to $actualCity, $actualState — not ${controller.selectedCity?.name}, ${controller.selectedState?.name}.',
+                      ),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+                return;
+              }
+            }
+          }
+        } catch (_) {
+          // If network/API is unreachable, don't block submission
+        }
+      }
+
+      // 2c. Geocode manual address if lat/long are still 0
+      if (controller.lat.value == 0.0 && controller.long.value == 0.0) {
+        try {
+          final query = [
+            _address1Ctrl.text.trim(),
+            controller.selectedCity?.name ?? '',
+            controller.selectedState?.name ?? '',
+            zip,
+            'India',
+          ].where((e) => e.isNotEmpty).join(', ');
+          final locs = await locationFromAddress(query);
+          if (locs.isNotEmpty) {
+            controller.lat.value = locs.first.latitude;
+            controller.long.value = locs.first.longitude;
+          }
+        } catch (_) {}
       }
 
       final payload = _buildPayload(finalImages, logoUrl);
@@ -1113,30 +1195,9 @@ class _AddOutletScreenState extends State<AddOutletScreen> {
           ),
           const SizedBox(height: 14),
 
-          // City + State row
+          // State + City row
           Row(
             children: [
-              Expanded(
-                child: _buildLabeledField(
-                  label: 'CITY',
-                  child: Obx(
-                    () => _DropdownTile(
-                      value: controller.selectedCity?.name,
-                      hint: 'City',
-                      hasError: controller.cityErrorMessage.isNotEmpty,
-                      errorText: controller.cityErrorMessage.value,
-                      onTap: () {
-                        if (controller.selectedState == null) {
-                          Get.snackbar('Error', 'Please select state first');
-                          return;
-                        }
-                        Get.bottomSheet(CitySheet());
-                      },
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: _buildLabeledField(
                   label: 'STATE',
@@ -1146,7 +1207,32 @@ class _AddOutletScreenState extends State<AddOutletScreen> {
                       hint: 'State',
                       hasError: controller.stateErrorMessage.isNotEmpty,
                       errorText: controller.stateErrorMessage.value,
-                      onTap: () => Get.bottomSheet(StateSheet()),
+                      onTap: () async {
+                        await Get.bottomSheet(StateSheet());
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildLabeledField(
+                  label: 'CITY',
+                  child: Obx(
+                    () => _DropdownTile(
+                      value: controller.selectedCity?.name,
+                      hint: 'City',
+                      hasError: controller.cityErrorMessage.isNotEmpty,
+                      errorText: controller.cityErrorMessage.value,
+                      onTap: () async {
+                        if (controller.selectedState == null) {
+                          Get.snackbar('Error', 'Please select state first');
+                          return;
+                        }
+                        await Get.bottomSheet(CitySheet());
+                        if (mounted) setState(() {});
+                      },
                     ),
                   ),
                 ),

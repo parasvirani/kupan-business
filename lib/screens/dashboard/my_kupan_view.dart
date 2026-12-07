@@ -92,7 +92,7 @@ class _MyKupanViewState extends State<MyKupanView> {
       ),
       body: Column(
         children: [
-          _buildFilterTabs(),
+          SizedBox(height: size(12)),
           Expanded(
             child: RefreshIndicator(
               onRefresh: _refresh,
