@@ -290,7 +290,7 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
                         Icons.edit_outlined,
                         const Color(0xFF3B82F6),
                         () {
-                          _askReasonAndSendRequest('edit');
+                          _navigateToEditOutlet();
                         },
                       ),
                       const SizedBox(width: 10),
