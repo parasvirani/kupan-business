@@ -620,6 +620,7 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                     ],
                   ],
                 ),
+                ],
                 SizedBox(height: size(10)),
               ],
               SizedBox(
