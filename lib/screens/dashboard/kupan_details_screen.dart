@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -23,6 +24,67 @@ class KupanDetailsScreen extends StatefulWidget {
 
 class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
   String? _requestedAction;
+  DateTime? _scheduledRemoveAt;
+  String? _scheduledAction;
+  Timer? _countdownTimer;
+  Duration _remaining = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadActionStatus();
+  }
+
+  @override
+  void dispose() {
+    _countdownTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadActionStatus() async {
+    try {
+      final res = await http.get(
+        Uri.parse('https://kupan-backend.vercel.app/api/v1/kupan/${widget.kupan.id}/action-status'),
+      );
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body)['data'];
+        if (data != null && mounted) {
+          final req = data['statusActionRequest']?.toString();
+          final remStr = data['scheduledRemoveAt']?.toString();
+          final act = data['scheduledAction']?.toString();
+          setState(() {
+            _requestedAction = (req == 'pause_requested' || req == 'cancel_requested') ? req : null;
+            _scheduledAction = act;
+            _scheduledRemoveAt = remStr != null ? DateTime.tryParse(remStr)?.toLocal() : null;
+          });
+          if (_scheduledRemoveAt != null) {
+            _startTimer();
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  void _startTimer() {
+    _countdownTimer?.cancel();
+    _updateRemaining();
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) => _updateRemaining());
+  }
+
+  void _updateRemaining() {
+    if (_scheduledRemoveAt == null || !mounted) return;
+    final diff = _scheduledRemoveAt!.difference(DateTime.now());
+    setState(() {
+      _remaining = diff.isNegative ? Duration.zero : diff;
+    });
+  }
+
+  String _formatDuration(Duration d) {
+    final h = d.inHours.toString().padLeft(2, '0');
+    final m = (d.inMinutes % 60).toString().padLeft(2, '0');
+    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
+    return '$h:$m:$s';
+  }
   final DashboardController dashboardController =
       Get.put(DashboardController());
 
@@ -284,6 +346,33 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (kupan.isCancelled != true) ...[
+                if (_scheduledRemoveAt != null && _remaining > Duration.zero)
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(horizontal: size(14), vertical: size(12)),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFEF3C7),
+                      borderRadius: BorderRadius.circular(size(12)),
+                      border: Border.all(color: Colors.orange),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.timer_outlined, color: Colors.orange, size: 20),
+                        SizedBox(width: size(8)),
+                        Text(
+                          '${_scheduledAction == 'cancel' ? 'Cancelling' : 'Pausing'} in ${_formatDuration(_remaining)}',
+                          style: TextStyle(
+                            color: const Color(0xFF92400E),
+                            fontWeight: FontWeight.w700,
+                            fontSize: size(14),
+                            fontFamily: 'Urbanist',
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
                 Row(
                   children: [
                     if (kupan.isPaused == true)
