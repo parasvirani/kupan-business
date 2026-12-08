@@ -74,6 +74,7 @@ class KupanData {
   final int? dailyLimit;
   final bool? isVerified;
   final bool? isPaused;
+  final int? visitCount;
   final bool? isCancelled;
   final String? createdAt;
   final String? updatedAt;
@@ -95,6 +96,7 @@ class KupanData {
     this.dailyLimit,
     this.isVerified,
     this.isPaused,
+    this.visitCount,
     this.isCancelled,
     this.createdAt,
     this.updatedAt,
