@@ -3,6 +3,7 @@ import 'package:kupan_business/services/api_exception.dart';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'dashboard_controller.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/kupans_list_res.dart';
