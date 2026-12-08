@@ -381,6 +381,14 @@ class MyOutletsController extends GetxController {
           if (kupansRes.success ?? false) {
             outletKupanList.clear();
             outletKupanList.addAll(kupansRes.data ?? []);
+            if (outletKupanList.isEmpty) {
+              try {
+                final dash = Get.find<DashboardController>();
+                outletKupanList.addAll(
+                  dash.kupanList.where((k) => k.businessId == businessId),
+                );
+              } catch (_) {}
+            }
             outletKupanList.refresh();
             print("✅ Outlet kupans loaded: ${outletKupanList.length}");
           } else {
