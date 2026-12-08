@@ -425,7 +425,8 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                             onPressed: _requestedAction != null
                                 ? null
                                 : () async {
-                              final ok = await showDialog<bool>(
+                              final reasonCtrl = TextEditingController();
+                              final reason = await showDialog<String>(
                                 context: context,
                                 builder: (ctx) => Dialog(
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(20))),
@@ -455,12 +456,23 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                                           textAlign: TextAlign.center,
                                           style: TextStyle(fontSize: size(13), height: 1.45, color: Colors.grey[700], fontFamily: 'Urbanist'),
                                         ),
-                                        SizedBox(height: size(20)),
+                                        SizedBox(height: size(14)),
+                                        TextField(
+                                          controller: reasonCtrl,
+                                          maxLines: 2,
+                                          decoration: InputDecoration(
+                                            labelText: 'Reason (Required)',
+                                            hintText: 'e.g. Out of stock, store closed...',
+                                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(size(10))),
+                                            contentPadding: EdgeInsets.symmetric(horizontal: size(12), vertical: size(10)),
+                                          ),
+                                        ),
+                                        SizedBox(height: size(18)),
                                         Row(
                                           children: [
                                             Expanded(
                                               child: OutlinedButton(
-                                                onPressed: () => Navigator.pop(ctx, false),
+                                                onPressed: () => Navigator.pop(ctx, null),
                                                 style: OutlinedButton.styleFrom(
                                                   padding: EdgeInsets.symmetric(vertical: size(12)),
                                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
@@ -471,7 +483,10 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                                             SizedBox(width: size(10)),
                                             Expanded(
                                               child: ElevatedButton(
-                                                onPressed: () => Navigator.pop(ctx, true),
+                                                onPressed: () {
+                                                  if (reasonCtrl.text.trim().isEmpty) return;
+                                                  Navigator.pop(ctx, reasonCtrl.text.trim());
+                                                },
                                                 style: ElevatedButton.styleFrom(
                                                   backgroundColor: Colors.orange,
                                                   padding: EdgeInsets.symmetric(vertical: size(12)),
@@ -487,17 +502,22 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                                   ),
                                 ),
                               );
-                              if (ok != true) return;
+                              if (reason == null || reason.isEmpty) return;
                               try {
                                 final res = await http.post(
                                   Uri.parse('https://kupan-backend.vercel.app/api/v1/kupan/${kupan.id}/request-action'),
                                   headers: {'Content-Type': 'application/json'},
-                                  body: jsonEncode({'action': 'pause'}),
+                                  body: jsonEncode({'action': 'pause', 'reason': reason}),
                                 );
                                 if (res.statusCode == 200 && context.mounted) {
                                   setState(() => _requestedAction = 'pause_requested');
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(content: Text('Pause request sent to KUPAN Admin!'), backgroundColor: Colors.orange),
+                                  );
+                                } else if (context.mounted) {
+                                  final msg = jsonDecode(res.body)['message'] ?? 'Request failed';
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text(msg.toString()), backgroundColor: Colors.red),
                                   );
                                 }
                               } catch (_) {}
