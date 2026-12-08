@@ -1,7 +1,10 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
@@ -1046,6 +1049,114 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
       // When returning from add coupon screen, refresh the kupans list
       _loadOutletKupans();
     });
+  }
+
+  Future<void> _askReasonAndSendRequest(String action) async {
+    final reasonCtrl = TextEditingController();
+    final isRemove = action == 'remove';
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(20))),
+        backgroundColor: Colors.white,
+        child: Padding(
+          padding: EdgeInsets.all(size(22)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: size(54),
+                height: size(54),
+                decoration: BoxDecoration(
+                  color: (isRemove ? Colors.red : Colors.blue).withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  isRemove ? Icons.delete_outline_rounded : Icons.edit_note_rounded,
+                  color: isRemove ? Colors.red : Colors.blue,
+                  size: 30,
+                ),
+              ),
+              SizedBox(height: size(14)),
+              Text(
+                isRemove ? 'Request Remove Outlet' : 'Request Edit Outlet',
+                style: TextStyle(fontSize: size(17), fontWeight: FontWeight.w700, fontFamily: 'Urbanist'),
+              ),
+              SizedBox(height: size(8)),
+              Text(
+                isRemove
+                    ? 'Please provide a reason to remove this outlet. Your request will be sent to KUPAN Admin for approval.'
+                    : 'Please provide a reason to edit this outlet. Your request will be sent to KUPAN Admin for approval.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: size(13), height: 1.45, color: Colors.grey[700], fontFamily: 'Urbanist'),
+              ),
+              SizedBox(height: size(14)),
+              TextField(
+                controller: reasonCtrl,
+                maxLines: 2,
+                decoration: InputDecoration(
+                  labelText: 'Reason (Required)',
+                  hintText: isRemove ? 'e.g. Outlet permanently closed' : 'e.g. Address or timing update',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(size(10))),
+                  contentPadding: EdgeInsets.symmetric(horizontal: size(12), vertical: size(10)),
+                ),
+              ),
+              SizedBox(height: size(18)),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(ctx, null),
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(vertical: size(12)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
+                      ),
+                      child: const Text('Cancel', style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+                  SizedBox(width: size(10)),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        if (reasonCtrl.text.trim().isEmpty) return;
+                        Navigator.pop(ctx, reasonCtrl.text.trim());
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: isRemove ? Colors.red : Colors.blue,
+                        padding: EdgeInsets.symmetric(vertical: size(12)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
+                      ),
+                      child: const Text('Send Request', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (reason == null || reason.isEmpty) return;
+    try {
+      final res = await http.post(
+        Uri.parse('https://kupan-backend.vercel.app/api/v1/outlet/${sellerBusiness.id}/request-action'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'vendorId': '',
+          'outletName': sellerBusiness.outletName ?? '',
+          'action': action,
+          'reason': reason,
+        }),
+      );
+      if (res.statusCode == 201 && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${isRemove ? 'Remove' : 'Edit'} request sent to KUPAN Admin!'),
+            backgroundColor: isRemove ? Colors.red : Colors.blue,
+          ),
+        );
+      }
+    } catch (_) {}
   }
 
   void _navigateToEditOutlet() {
