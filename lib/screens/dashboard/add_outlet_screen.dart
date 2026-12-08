@@ -91,6 +91,7 @@ class _AddOutletScreenState extends State<AddOutletScreen> {
   final TextEditingController _address2Ctrl = TextEditingController();
   final TextEditingController _landmarkCtrl = TextEditingController();
   final TextEditingController _zipCtrl = TextEditingController();
+  final TextEditingController _editReasonCtrl = TextEditingController();
   final TextEditingController _outletNameCtrl = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   AutovalidateMode _autoValidateMode = AutovalidateMode.disabled;
