@@ -434,6 +434,17 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                             onPressed: _requestedAction != null
                                 ? null
                                 : () async {
+                              final created = DateTime.tryParse(kupan.createdAt ?? '')?.toLocal();
+                              if (created != null && DateTime.now().difference(created).inDays < 7) {
+                                final left = 7 - DateTime.now().difference(created).inDays;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('You can pause or cancel only after 7 days ($left day(s) left).'),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                                return;
+                              }
                               final reasonCtrl = TextEditingController();
                               final reason = await showDialog<String>(
                                 context: context,
@@ -561,6 +572,17 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                             onPressed: _requestedAction != null
                                 ? null
                                 : () async {
+                              final created = DateTime.tryParse(kupan.createdAt ?? '')?.toLocal();
+                              if (created != null && DateTime.now().difference(created).inDays < 7) {
+                                final left = 7 - DateTime.now().difference(created).inDays;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('You can pause or cancel only after 7 days ($left day(s) left).'),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                                return;
+                              }
                               final ok = await showDialog<bool>(
                                 context: context,
                                 builder: (ctx) => Dialog(
