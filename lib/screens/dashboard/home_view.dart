@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'visited_coupons_screen.dart';
 import 'package:kupan_business/services/secure_store.dart';
 import 'package:flutter_svg/svg.dart';
@@ -167,14 +170,31 @@ class _HomeViewState extends State<HomeView> {
                     : '';
                 Get.to(() => VisitedCouponsScreen(vendorId: vendorId));
               },
-              child: _statCard(
-                count: dashboardController.kupanList
-                    .fold<int>(0, (sum, k) => sum + (k.visitCount ?? 0))
-                    .toString(),
-                label: 'Visited Coupon',
-                icon: Icons.visibility_outlined,
-                accentColor: const Color(0xFF10B981),
-                isClickable: true,
+              child: FutureBuilder<http.Response>(
+                future: dashboardController.kupanList.isNotEmpty &&
+                        (dashboardController.kupanList.first.vendorId ?? '').isNotEmpty
+                    ? http.get(Uri.parse(
+                        'https://kupan-backend.vercel.app/api/v1/kupan/vendor/${dashboardController.kupanList.first.vendorId}/visits'))
+                    : null,
+                builder: (context, snap) {
+                  int total = dashboardController.kupanList
+                      .fold<int>(0, (sum, k) => sum + (k.visitCount ?? 0));
+                  if (snap.hasData && snap.data!.statusCode == 200) {
+                    try {
+                      final d = jsonDecode(snap.data!.body)['data'];
+                      if (d != null && d['totalVisits'] != null) {
+                        total = (d['totalVisits'] as num).toInt();
+                      }
+                    } catch (_) {}
+                  }
+                  return _statCard(
+                    count: total.toString(),
+                    label: 'Visited Coupon',
+                    icon: Icons.visibility_outlined,
+                    accentColor: const Color(0xFF10B981),
+                    isClickable: true,
+                  );
+                },
               ),
             ),
             GestureDetector(
