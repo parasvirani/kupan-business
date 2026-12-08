@@ -320,13 +320,64 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                             onPressed: () async {
                               final ok = await showDialog<bool>(
                                 context: context,
-                                builder: (ctx) => AlertDialog(
-                                  title: const Text('Request Pause'),
-                                  content: const Text('Send a request to KUPAN Admin to pause this coupon? Once approved, a 6-hour countdown will start for customers.'),
-                                  actions: [
-                                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
-                                    TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Yes, Request')),
-                                  ],
+                                builder: (ctx) => Dialog(
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(20))),
+                                  backgroundColor: Colors.white,
+                                  child: Padding(
+                                    padding: EdgeInsets.all(size(22)),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          width: size(54),
+                                          height: size(54),
+                                          decoration: BoxDecoration(
+                                            color: Colors.orange.withValues(alpha: 0.12),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Icon(Icons.pause_circle_filled_rounded, color: Colors.orange, size: 30),
+                                        ),
+                                        SizedBox(height: size(14)),
+                                        Text(
+                                          'Pause This Coupon?',
+                                          style: TextStyle(fontSize: size(17), fontWeight: FontWeight.w700, fontFamily: 'Urbanist', color: _dark),
+                                        ),
+                                        SizedBox(height: size(8)),
+                                        Text(
+                                          'Send a pause request to the KUPAN team. Once accepted, this coupon will be paused after 6 hours, and you can resume it anytime.',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(fontSize: size(13), height: 1.45, color: Colors.grey[700], fontFamily: 'Urbanist'),
+                                        ),
+                                        SizedBox(height: size(20)),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: OutlinedButton(
+                                                onPressed: () => Navigator.pop(ctx, false),
+                                                style: OutlinedButton.styleFrom(
+                                                  padding: EdgeInsets.symmetric(vertical: size(12)),
+                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
+                                                ),
+                                                child: const Text('Cancel', style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600)),
+                                              ),
+                                            ),
+                                            SizedBox(width: size(10)),
+                                            Expanded(
+                                              child: ElevatedButton(
+                                                onPressed: () => Navigator.pop(ctx, true),
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor: Colors.orange,
+                                                  padding: EdgeInsets.symmetric(vertical: size(12)),
+                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
+                                                ),
+                                                child: const Text('Send Request', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               );
                               if (ok != true) return;
@@ -360,13 +411,64 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                             onPressed: () async {
                               final ok = await showDialog<bool>(
                                 context: context,
-                                builder: (ctx) => AlertDialog(
-                                  title: const Text('Request Cancel'),
-                                  content: const Text('Send a permanent cancel request to KUPAN Admin? Cancelled coupons cannot be resumed.'),
-                                  actions: [
-                                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
-                                    TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Yes, Cancel', style: TextStyle(color: Colors.red))),
-                                  ],
+                                builder: (ctx) => Dialog(
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(20))),
+                                  backgroundColor: Colors.white,
+                                  child: Padding(
+                                    padding: EdgeInsets.all(size(22)),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          width: size(54),
+                                          height: size(54),
+                                          decoration: BoxDecoration(
+                                            color: Colors.red.withValues(alpha: 0.12),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Icon(Icons.cancel_rounded, color: Colors.red, size: 30),
+                                        ),
+                                        SizedBox(height: size(14)),
+                                        Text(
+                                          'Cancel This Coupon?',
+                                          style: TextStyle(fontSize: size(17), fontWeight: FontWeight.w700, fontFamily: 'Urbanist', color: _dark),
+                                        ),
+                                        SizedBox(height: size(8)),
+                                        Text(
+                                          'Send a permanent cancel request to the KUPAN team. Once accepted, this coupon will be cancelled after 6 hours and cannot be resumed.',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(fontSize: size(13), height: 1.45, color: Colors.grey[700], fontFamily: 'Urbanist'),
+                                        ),
+                                        SizedBox(height: size(20)),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: OutlinedButton(
+                                                onPressed: () => Navigator.pop(ctx, false),
+                                                style: OutlinedButton.styleFrom(
+                                                  padding: EdgeInsets.symmetric(vertical: size(12)),
+                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
+                                                ),
+                                                child: const Text('Keep It', style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600)),
+                                              ),
+                                            ),
+                                            SizedBox(width: size(10)),
+                                            Expanded(
+                                              child: ElevatedButton(
+                                                onPressed: () => Navigator.pop(ctx, true),
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor: Colors.red,
+                                                  padding: EdgeInsets.symmetric(vertical: size(12)),
+                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
+                                                ),
+                                                child: const Text('Send Request', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               );
                               if (ok != true) return;
