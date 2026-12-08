@@ -126,6 +126,7 @@ class KupanData {
       dailyLimit: json['dailyLimit'] as int?,
       isVerified: json['isVerified'] as bool?,
       isPaused: json['isPaused'] as bool?,
+      visitCount: (json['visitCount'] as num?)?.toInt(),
       isCancelled: json['isCancelled'] as bool?,
       createdAt: json['createdAt'],
       updatedAt: json['updatedAt'],
