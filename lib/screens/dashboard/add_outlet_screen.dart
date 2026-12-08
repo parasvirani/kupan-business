@@ -537,6 +537,43 @@ class _AddOutletScreenState extends State<AddOutletScreen> {
         } catch (_) {}
       }
 
+      if (widget.isEditMode) {
+        final reason = _editReasonCtrl.text.trim();
+        if (reason.isEmpty) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Please enter a reason for editing this outlet.'),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+          return;
+        }
+        try {
+          final reqRes = await http.post(
+            Uri.parse('https://kupan-backend.vercel.app/api/v1/outlet/${widget.outletData?.id ?? ''}/request-action'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'vendorId': '',
+              'outletName': _outletNameCtrl.text.trim(),
+              'action': 'edit',
+              'reason': reason,
+            }),
+          );
+          if (reqRes.statusCode == 201 && mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Edit request sent to KUPAN Admin!'),
+                backgroundColor: Colors.blue,
+              ),
+            );
+            Navigator.of(context).pop();
+            return;
+          }
+        } catch (_) {}
+      }
+
       final payload = _buildPayload(finalImages, logoUrl);
 
       if (widget.isEditMode && widget.outletData != null) {
@@ -1240,6 +1277,27 @@ class _AddOutletScreenState extends State<AddOutletScreen> {
             ],
           ),
           const SizedBox(height: 14),
+
+          // Edit Reason (only in Edit Mode)
+          if (widget.isEditMode) ...[
+            const SizedBox(height: 14),
+            _buildLabeledField(
+              label: 'REASON FOR EDIT *',
+              child: TextFormField(
+                controller: _editReasonCtrl,
+                maxLines: 2,
+                decoration: InputDecoration(
+                  hintText: 'e.g. Updating outlet address or timings',
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Colors.grey.shade300),
+                  ),
+                ),
+              ),
+            ),
+          ],
 
           // Zip Code
           _buildLabeledField(
