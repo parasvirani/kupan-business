@@ -73,6 +73,57 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
     });
   }
 
+  void _showSevenDayPopup(int daysLeft) {
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(20))),
+        backgroundColor: Colors.white,
+        child: Padding(
+          padding: EdgeInsets.all(size(22)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: size(54),
+                height: size(54),
+                decoration: BoxDecoration(
+                  color: Colors.orange.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.schedule_rounded, color: Colors.orange, size: 30),
+              ),
+              SizedBox(height: size(14)),
+              Text(
+                '7-Day Lock Active',
+                style: TextStyle(fontSize: size(17), fontWeight: FontWeight.w700, fontFamily: 'Urbanist', color: _dark),
+              ),
+              SizedBox(height: size(8)),
+              Text(
+                'You cannot pause or cancel a coupon within 7 days of creating it. Please try again after $daysLeft day(s).',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: size(13), height: 1.45, color: Colors.grey[700], fontFamily: 'Urbanist'),
+              ),
+              SizedBox(height: size(18)),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _dark,
+                    padding: EdgeInsets.symmetric(vertical: size(12)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
+                  ),
+                  child: const Text('Got It', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   String _formatDuration(Duration d) {
     final h = d.inHours.toString().padLeft(2, '0');
     final m = (d.inMinutes % 60).toString().padLeft(2, '0');
@@ -437,12 +488,7 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                               final created = DateTime.tryParse(kupan.createdAt ?? '')?.toLocal();
                               if (created != null && DateTime.now().difference(created).inDays < 7) {
                                 final left = 7 - DateTime.now().difference(created).inDays;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('You can pause or cancel only after 7 days ($left day(s) left).'),
-                                    backgroundColor: Colors.red,
-                                  ),
-                                );
+                                _showSevenDayPopup(left);
                                 return;
                               }
                               final reasonCtrl = TextEditingController();
@@ -575,12 +621,7 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                               final created = DateTime.tryParse(kupan.createdAt ?? '')?.toLocal();
                               if (created != null && DateTime.now().difference(created).inDays < 7) {
                                 final left = 7 - DateTime.now().difference(created).inDays;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('You can pause or cancel only after 7 days ($left day(s) left).'),
-                                    backgroundColor: Colors.red,
-                                  ),
-                                );
+                                _showSevenDayPopup(left);
                                 return;
                               }
                               final ok = await showDialog<bool>(
