@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'visited_coupons_screen.dart';
 import 'package:kupan_business/services/secure_store.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -150,23 +151,40 @@ class _HomeViewState extends State<HomeView> {
             _statCard(
               count: myOutletsController.outletsList.length.toString(),
               label: 'Total Outlets',
+              icon: Icons.storefront_rounded,
+              accentColor: const Color(0xFF3B82F6),
             ),
             _statCard(
               count: dashboardController.kupanList.length.toString(),
               label: 'Total Coupons',
+              icon: Icons.confirmation_number_outlined,
+              accentColor: const Color(0xFF8B5CF6),
             ),
-            _statCard(
-              count:
-                  (dashboardController.allTimeRedemptions.value?.data.length ??
-                          0)
-                      .toString(),
-              label: 'Visited Coupon',
+            GestureDetector(
+              onTap: () {
+                final vendorId = dashboardController.kupanList.isNotEmpty
+                    ? (dashboardController.kupanList.first.vendorId ?? '')
+                    : '';
+                Get.to(() => VisitedCouponsScreen(vendorId: vendorId));
+              },
+              child: _statCard(
+                count: dashboardController.kupanList
+                    .fold<int>(0, (sum, k) => sum + (k.visitCount ?? 0))
+                    .toString(),
+                label: 'Visited Coupon',
+                icon: Icons.visibility_outlined,
+                accentColor: const Color(0xFF10B981),
+                isClickable: true,
+              ),
             ),
             GestureDetector(
               onTap: () => Get.to(() => const RedemptionsDetailScreen()),
               child: _statCard(
                 count: dashboardController.allTimeCount.value.toString(),
                 label: 'Total Redemption',
+                icon: Icons.qr_code_scanner_rounded,
+                accentColor: const Color(0xFFFF7A00),
+                isClickable: true,
               ),
             ),
           ],
@@ -175,54 +193,84 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  Widget _statCard({required String count, required String label}) {
-    return Row(
-      children: [
-        Container(
-          width: 2,
-          decoration: BoxDecoration(
-            color: Colors.black,
-            borderRadius: BorderRadius.circular(size(10)),
-          ),
+  Widget _statCard({
+    required String count,
+    required String label,
+    required IconData icon,
+    required Color accentColor,
+    bool isClickable = false,
+  }) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: size(14), vertical: size(12)),
+      decoration: BoxDecoration(
+        color: isClickable ? const Color(0xFFFFFBF5) : Colors.white,
+        borderRadius: BorderRadius.circular(size(16)),
+        border: Border.all(
+          color: isClickable ? accentColor.withValues(alpha: 0.45) : Colors.grey.shade200,
+          width: isClickable ? 1.2 : 1,
         ),
-        Expanded(
-          child: Container(
-            padding:
-                EdgeInsets.symmetric(horizontal: size(12), vertical: size(14)),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.only(
-                topRight: Radius.circular(size(10)),
-                bottomRight: Radius.circular(size(10)),
-              ),
-              border: Border.all(color: Colors.grey.shade200, width: 1),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SvgPicture.asset(
-                  ImageConst.icKupan,
-                  width: size(28),
-                  height: size(28),
-                  colorFilter:
-                      ColorFilter.mode(Colors.grey.shade400, BlendMode.srcIn),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: EdgeInsets.all(size(7)),
+                decoration: BoxDecoration(
+                  color: accentColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(size(10)),
                 ),
-                SizedBox(width: size(10)),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
+                child: Icon(icon, size: size(18), color: accentColor),
+              ),
+              if (isClickable)
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: size(7), vertical: size(3)),
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(size(20)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        count,
+                        'View',
                         style: TextStyle(
-                          fontSize: size(22),
-                          fontWeight: FontWeight.w800,
-                          color: ColorConst.dark,
+                          fontSize: size(10),
+                          fontWeight: FontWeight.w700,
+                          color: accentColor,
                           fontFamily: 'Urbanist',
                         ),
                       ),
-                      Text(
+                      SizedBox(width: size(2)),
+                      Icon(Icons.arrow_forward_ios_rounded, size: size(9), color: accentColor),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                count,
+                style: TextStyle(
+                  fontSize: size(22),
+                  fontWeight: FontWeight.w800,
+                  color: ColorConst.dark,
+                  fontFamily: 'Urbanist',
+                ),
+              ),
+              Text(
                         label,
                         style: TextStyle(
                           fontSize: size(11),
@@ -232,14 +280,10 @@ class _HomeViewState extends State<HomeView> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
