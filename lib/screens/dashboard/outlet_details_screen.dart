@@ -290,7 +290,7 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
                         Icons.edit_outlined,
                         const Color(0xFF3B82F6),
                         () {
-                          _navigateToEditOutlet();
+                          _askReasonAndSendRequest('edit');
                         },
                       ),
                       const SizedBox(width: 10),
@@ -299,7 +299,7 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
                         Icons.delete_outline,
                         const Color(0xFFEF4444),
                         () {
-                          _showRemoveConfirmation();
+                          _askReasonAndSendRequest('remove');
                         },
                       ),
                       const SizedBox(width: 10),
