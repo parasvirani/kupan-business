@@ -367,8 +367,28 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                       ],
                     ),
                   )
-                else
-                Row(
+                else ...[
+                  if (kupan.isPaused != true)
+                    Padding(
+                      padding: EdgeInsets.only(bottom: size(8)),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.info_outline_rounded, size: size(14), color: Colors.grey[600]),
+                          SizedBox(width: size(5)),
+                          Text(
+                            'Pause or cancel takes effect 6 hours after KUPAN approval',
+                            style: TextStyle(
+                              fontSize: size(11.5),
+                              color: Colors.grey[600],
+                              fontFamily: 'Urbanist',
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  Row(
                   children: [
                     if (kupan.isPaused == true)
                       Expanded(

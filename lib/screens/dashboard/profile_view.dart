@@ -44,7 +44,7 @@ class _ProfileViewState extends State<ProfileView> {
     {
       'q': 'Can I pause or cancel a Kupan?',
       'a':
-          "Yes, you can pause or cancel any active Kupan from the \"My Kupans\" section. Paused Kupans won't be visible to customers.",
+          'Yes, you can send a pause or cancel request from the coupon details screen. Once approved by the KUPAN team, a 6-hour countdown starts and the coupon is paused or cancelled after 6 hours. Paused Kupans can be resumed anytime, while cancelled Kupans are permanent.',
     },
     {
       'q': 'How do I manage my outlets?',
