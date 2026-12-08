@@ -22,6 +22,7 @@ class KupanDetailsScreen extends StatefulWidget {
 }
 
 class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
+  String? _requestedAction;
   final DashboardController dashboardController =
       Get.put(DashboardController());
 
@@ -317,7 +318,9 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                         child: SizedBox(
                           height: size(46),
                           child: OutlinedButton.icon(
-                            onPressed: () async {
+                            onPressed: _requestedAction != null
+                                ? null
+                                : () async {
                               final ok = await showDialog<bool>(
                                 context: context,
                                 builder: (ctx) => Dialog(
@@ -388,6 +391,7 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                                   body: jsonEncode({'action': 'pause'}),
                                 );
                                 if (res.statusCode == 200 && context.mounted) {
+                                  setState(() => _requestedAction = 'pause_requested');
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(content: Text('Pause request sent to KUPAN Admin!'), backgroundColor: Colors.orange),
                                   );
@@ -399,7 +403,10 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                               side: const BorderSide(color: Colors.orange),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
                             ),
-                            label: const Text('Pause', style: TextStyle(color: Colors.orange, fontWeight: FontWeight.w600)),
+                            label: Text(
+                              _requestedAction == 'pause_requested' ? 'Request Sent' : 'Pause',
+                              style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.w600),
+                            ),
                           ),
                         ),
                       ),
@@ -408,7 +415,9 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                         child: SizedBox(
                           height: size(46),
                           child: OutlinedButton.icon(
-                            onPressed: () async {
+                            onPressed: _requestedAction != null
+                                ? null
+                                : () async {
                               final ok = await showDialog<bool>(
                                 context: context,
                                 builder: (ctx) => Dialog(
