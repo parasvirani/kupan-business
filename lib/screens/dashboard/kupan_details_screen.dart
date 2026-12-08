@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
 
 import '../../const/color_const.dart';
 import '../../controllers/dashboard_controller.dart';
@@ -276,27 +279,148 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(size(16)),
-          child: SizedBox(
-            height: size(52),
-            child: ElevatedButton.icon(
-              onPressed: _onEdit,
-              icon: const Icon(Icons.edit, color: Colors.white, size: 20),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _dark,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(size(12)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (kupan.isCancelled != true) ...[
+                Row(
+                  children: [
+                    if (kupan.isPaused == true)
+                      Expanded(
+                        child: SizedBox(
+                          height: size(46),
+                          child: ElevatedButton.icon(
+                            onPressed: () async {
+                              try {
+                                final res = await http.post(
+                                  Uri.parse('https://kupan-backend.vercel.app/api/v1/kupan/${kupan.id}/resume'),
+                                );
+                                if (res.statusCode == 200 && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Coupon resumed!'), backgroundColor: Colors.green),
+                                  );
+                                  Get.back(result: true);
+                                }
+                              } catch (_) {}
+                            },
+                            icon: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 20),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.green,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
+                            ),
+                            label: const Text('Resume Coupon', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                          ),
+                        ),
+                      )
+                    else ...[
+                      Expanded(
+                        child: SizedBox(
+                          height: size(46),
+                          child: OutlinedButton.icon(
+                            onPressed: () async {
+                              final ok = await showDialog<bool>(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  title: const Text('Request Pause'),
+                                  content: const Text('Send a request to KUPAN Admin to pause this coupon? Once approved, a 6-hour countdown will start for customers.'),
+                                  actions: [
+                                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
+                                    TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Yes, Request')),
+                                  ],
+                                ),
+                              );
+                              if (ok != true) return;
+                              try {
+                                final res = await http.post(
+                                  Uri.parse('https://kupan-backend.vercel.app/api/v1/kupan/${kupan.id}/request-action'),
+                                  headers: {'Content-Type': 'application/json'},
+                                  body: jsonEncode({'action': 'pause'}),
+                                );
+                                if (res.statusCode == 200 && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Pause request sent to KUPAN Admin!'), backgroundColor: Colors.orange),
+                                  );
+                                }
+                              } catch (_) {}
+                            },
+                            icon: const Icon(Icons.pause_circle_outline, color: Colors.orange, size: 18),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Colors.orange),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
+                            ),
+                            label: const Text('Pause', style: TextStyle(color: Colors.orange, fontWeight: FontWeight.w600)),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: size(10)),
+                      Expanded(
+                        child: SizedBox(
+                          height: size(46),
+                          child: OutlinedButton.icon(
+                            onPressed: () async {
+                              final ok = await showDialog<bool>(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  title: const Text('Request Cancel'),
+                                  content: const Text('Send a permanent cancel request to KUPAN Admin? Cancelled coupons cannot be resumed.'),
+                                  actions: [
+                                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
+                                    TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Yes, Cancel', style: TextStyle(color: Colors.red))),
+                                  ],
+                                ),
+                              );
+                              if (ok != true) return;
+                              try {
+                                final res = await http.post(
+                                  Uri.parse('https://kupan-backend.vercel.app/api/v1/kupan/${kupan.id}/request-action'),
+                                  headers: {'Content-Type': 'application/json'},
+                                  body: jsonEncode({'action': 'cancel'}),
+                                );
+                                if (res.statusCode == 200 && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Cancel request sent to KUPAN Admin!'), backgroundColor: Colors.red),
+                                  );
+                                }
+                              } catch (_) {}
+                            },
+                            icon: const Icon(Icons.cancel_outlined, color: Colors.red, size: 18),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Colors.red),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
+                            ),
+                            label: const Text('Cancel', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                SizedBox(height: size(10)),
+              ],
+              SizedBox(
+                width: double.infinity,
+                height: size(52),
+                child: ElevatedButton.icon(
+                  onPressed: _onEdit,
+                  icon: const Icon(Icons.edit, color: Colors.white, size: 20),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _dark,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(size(12)),
+                    ),
+                  ),
+                  label: Text(
+                    'Edit Coupon',
+                    style: TextStyle(
+                      fontSize: size(15),
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                      fontFamily: 'Urbanist',
+                    ),
+                  ),
                 ),
               ),
-              label: Text(
-                'Edit Coupon',
-                style: TextStyle(
-                  fontSize: size(15),
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                  fontFamily: 'Urbanist',
-                ),
-              ),
-            ),
+            ],
           ),
         ),
       ),
