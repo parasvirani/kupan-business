@@ -30,12 +30,6 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
   Duration _remaining = Duration.zero;
 
   @override
-  void initState() {
-    super.initState();
-    _loadActionStatus();
-  }
-
-  @override
   void dispose() {
     _countdownTimer?.cancel();
     super.dispose();
@@ -105,6 +99,7 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
   void initState() {
     super.initState();
     kupan = widget.kupan;
+    _loadActionStatus();
   }
 
   ({String label, Color color}) _status() {
