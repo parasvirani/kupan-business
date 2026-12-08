@@ -482,14 +482,24 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                                 }
                               } catch (_) {}
                             },
-                            icon: const Icon(Icons.pause_circle_outline, color: Colors.orange, size: 18),
+                            icon: Icon(
+                              Icons.pause_circle_outline,
+                              color: _requestedAction == 'pause_requested' ? Colors.grey : Colors.orange,
+                              size: 18,
+                            ),
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Colors.orange),
+                              backgroundColor: _requestedAction == 'pause_requested' ? Colors.grey.shade100 : null,
+                              side: BorderSide(
+                                color: _requestedAction == 'pause_requested' ? Colors.grey.shade400 : Colors.orange,
+                              ),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
                             ),
                             label: Text(
                               _requestedAction == 'pause_requested' ? 'Request Sent' : 'Pause',
-                              style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.w600),
+                              style: TextStyle(
+                                color: _requestedAction == 'pause_requested' ? Colors.grey.shade600 : Colors.orange,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
