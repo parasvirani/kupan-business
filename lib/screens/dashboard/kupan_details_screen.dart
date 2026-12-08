@@ -376,13 +376,22 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                         children: [
                           Icon(Icons.info_outline_rounded, size: size(14), color: Colors.grey[600]),
                           SizedBox(width: size(5)),
-                          Text(
-                            'Pause or cancel takes effect 6 hours after KUPAN approval',
-                            style: TextStyle(
-                              fontSize: size(11.5),
-                              color: Colors.grey[600],
-                              fontFamily: 'Urbanist',
-                              fontWeight: FontWeight.w500,
+                          Flexible(
+                            child: Text(
+                              (() {
+                                final created = DateTime.tryParse(kupan.createdAt ?? '')?.toLocal();
+                                if (created != null && DateTime.now().difference(created).inDays < 7) {
+                                  final left = 7 - DateTime.now().difference(created).inDays;
+                                  return 'Pause/Cancel available after 7 days ($left day(s) left)';
+                                }
+                                return 'Pause or cancel takes effect 6 hours after KUPAN approval';
+                              })(),
+                              style: TextStyle(
+                                fontSize: size(11.5),
+                                color: Colors.grey[600],
+                                fontFamily: 'Urbanist',
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                         ],
