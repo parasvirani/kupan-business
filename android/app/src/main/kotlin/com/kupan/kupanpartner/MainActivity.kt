@@ -1,4 +1,4 @@
-package com.kupanbusiness.kupan_business
+package com.kupan.kupanpartner
 
 import io.flutter.embedding.android.FlutterActivity
 
