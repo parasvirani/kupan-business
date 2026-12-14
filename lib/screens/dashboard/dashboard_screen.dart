@@ -46,6 +46,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ProfileView(),
         ],
       ),
+      extendBody: true,
       bottomNavigationBar: _buildBottomNavBar(),
     );
   }
@@ -58,76 +59,85 @@ class _DashboardScreenState extends State<DashboardScreen> {
       {'icon': ImageConst.bnvProfile, 'label': 'PROFILE'},
     ];
 
-    return Container(
-      decoration: BoxDecoration(
-        color: ColorConst.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: SizedBox(
-          height: 68,
-          child: Row(
-            children: List.generate(items.length, (index) {
-              final isSelected = currentIndex == index;
-              return Expanded(
-                child: GestureDetector(
-                  onTap: () {
-                    if (currentIndex != index) {
-                      setState(() => currentIndex = index);
-                    }
-                  },
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 5),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      curve: Curves.easeInOut,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: size(10),
-                        vertical: size(7),
-                      ),
-                      decoration: BoxDecoration(
-                        color:
-                            isSelected ? ColorConst.black : Colors.transparent,
-                        borderRadius: BorderRadius.circular(size(10)),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SvgPicture.asset(
-                            items[index]['icon'] as String,
-                            width: size(22),
-                            height: size(22),
-                            colorFilter: ColorFilter.mode(
-                              isSelected ? Colors.white : ColorConst.grey,
-                              BlendMode.srcIn,
-                            ),
+    return SafeArea(
+      top: false,
+      child: Container(
+        height: 58,
+        margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: BoxDecoration(
+          color: ColorConst.white,
+          borderRadius: BorderRadius.circular(36),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.12),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          children: List.generate(items.length, (index) {
+            final isSelected = currentIndex == index;
+            return Expanded(
+              child: GestureDetector(
+                onTap: () {
+                  if (currentIndex != index) {
+                    setState(() => currentIndex = index);
+                  }
+                },
+                behavior: HitTestBehavior.opaque,
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeInOut,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: size(10),
+                      vertical: size(6),
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? ColorConst.black.withValues(alpha: 0.10)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(26),
+                      border: isSelected
+                          ? Border.all(
+                              color: ColorConst.black.withValues(alpha: 0.25),
+                              width: 1.2,
+                            )
+                          : null,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SvgPicture.asset(
+                          items[index]['icon'] as String,
+                          width: size(19),
+                          height: size(19),
+                          colorFilter: ColorFilter.mode(
+                            isSelected ? ColorConst.black : ColorConst.grey,
+                            BlendMode.srcIn,
                           ),
-                          const SizedBox(height: 3),
-                          Text(
-                            items[index]['label'] as String,
-                            style: TextStyle(
-                              fontSize: size(9),
-                              color:
-                                  isSelected ? Colors.white : ColorConst.grey,
-                              fontWeight: FontWeight.w700,
-                              fontFamily: 'Urbanist',
-                            ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          items[index]['label'] as String,
+                          style: TextStyle(
+                            fontSize: size(8.5),
+                            color: isSelected
+                                ? ColorConst.black
+                                : ColorConst.grey,
+                            fontWeight: FontWeight.w700,
+                            fontFamily: 'Urbanist',
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              );
-            }),
-          ),
+              ),
+            );
+          }),
         ),
       ),
     );
