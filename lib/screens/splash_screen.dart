@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../const/image_const.dart';
+import '../controllers/approval_controller.dart';
 import '../utils/appRoutesStrings.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -31,7 +32,19 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
 
-    // Logged-in vendor: directly access dashboard.
+    // Check if vendor profile / details setup is completed
+    final approvalCtrl = ApprovalController();
+    await approvalCtrl.checkStatus();
+    final bool hasProfile = approvalCtrl.hasVendorProfile.value;
+
+    if (!hasProfile) {
+      Get.offNamed(AppRoutes.details, arguments: {
+        "isEdit": false,
+      });
+      return;
+    }
+
+    // Logged-in vendor with completed profile: directly access dashboard.
     // Dashboard displays 'Under Review' banner if pending/unapproved.
     Get.offNamed(AppRoutes.dashboard);
   }

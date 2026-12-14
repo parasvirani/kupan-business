@@ -1,3 +1,4 @@
+import '../../widgets/notification_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -84,16 +85,7 @@ class _ProfileViewState extends State<ProfileView> {
           ],
         ),
         actions: [
-          IconButton(
-            icon: SvgPicture.asset(
-              ImageConst.ic_notification,
-              colorFilter:
-                  const ColorFilter.mode(Colors.white, BlendMode.srcIn),
-            ),
-            onPressed: () {
-              Get.toNamed(AppRoutes.notification);
-            },
-          ),
+          NotificationIconButton(),
         ],
       ),
       drawer: Drawer(
@@ -176,9 +168,10 @@ class _ProfileViewState extends State<ProfileView> {
                   Padding(
                     padding: EdgeInsets.only(right: size(12), bottom: size(12)),
                     child: InkWell(
-                      onTap: () {
-                        Get.toNamed(AppRoutes.details,
+                      onTap: () async {
+                        await Get.toNamed(AppRoutes.details,
                             arguments: {"isEdit": true});
+                        dashboardController.getUser();
                       },
                       child: SvgPicture.asset(
                         ImageConst.ic_edit,

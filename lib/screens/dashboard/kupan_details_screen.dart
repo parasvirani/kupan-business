@@ -492,78 +492,90 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                                 return;
                               }
                               final reasonCtrl = TextEditingController();
+                              String? errorText;
                               final reason = await showDialog<String>(
                                 context: context,
-                                builder: (ctx) => Dialog(
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(20))),
-                                  backgroundColor: Colors.white,
-                                  child: Padding(
-                                    padding: EdgeInsets.all(size(22)),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Container(
-                                          width: size(54),
-                                          height: size(54),
-                                          decoration: BoxDecoration(
-                                            color: Colors.orange.withValues(alpha: 0.12),
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: const Icon(Icons.pause_circle_filled_rounded, color: Colors.orange, size: 30),
-                                        ),
-                                        SizedBox(height: size(14)),
-                                        Text(
-                                          'Pause This Coupon?',
-                                          style: TextStyle(fontSize: size(17), fontWeight: FontWeight.w700, fontFamily: 'Urbanist', color: _dark),
-                                        ),
-                                        SizedBox(height: size(8)),
-                                        Text(
-                                          'Send a pause request to the KUPAN team. Once accepted, this coupon will be paused after 6 hours, and you can resume it anytime.',
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(fontSize: size(13), height: 1.45, color: Colors.grey[700], fontFamily: 'Urbanist'),
-                                        ),
-                                        SizedBox(height: size(14)),
-                                        TextField(
-                                          controller: reasonCtrl,
-                                          maxLines: 2,
-                                          decoration: InputDecoration(
-                                            labelText: 'Reason (Required)',
-                                            hintText: 'e.g. Out of stock, store closed...',
-                                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(size(10))),
-                                            contentPadding: EdgeInsets.symmetric(horizontal: size(12), vertical: size(10)),
-                                          ),
-                                        ),
-                                        SizedBox(height: size(18)),
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: OutlinedButton(
-                                                onPressed: () => Navigator.pop(ctx, null),
-                                                style: OutlinedButton.styleFrom(
-                                                  padding: EdgeInsets.symmetric(vertical: size(12)),
-                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
-                                                ),
-                                                child: const Text('Cancel', style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600)),
-                                              ),
+                                builder: (ctx) => StatefulBuilder(
+                                  builder: (ctx, setDialogState) => Dialog(
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(20))),
+                                    backgroundColor: Colors.white,
+                                    child: Padding(
+                                      padding: EdgeInsets.all(size(22)),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Container(
+                                            width: size(54),
+                                            height: size(54),
+                                            decoration: BoxDecoration(
+                                              color: Colors.orange.withValues(alpha: 0.12),
+                                              shape: BoxShape.circle,
                                             ),
-                                            SizedBox(width: size(10)),
-                                            Expanded(
-                                              child: ElevatedButton(
-                                                onPressed: () {
-                                                  if (reasonCtrl.text.trim().isEmpty) return;
-                                                  Navigator.pop(ctx, reasonCtrl.text.trim());
-                                                },
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor: Colors.orange,
-                                                  padding: EdgeInsets.symmetric(vertical: size(12)),
-                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
-                                                ),
-                                                child: const Text('Send Request', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                                              ),
+                                            child: const Icon(Icons.pause_circle_filled_rounded, color: Colors.orange, size: 30),
+                                          ),
+                                          SizedBox(height: size(14)),
+                                          Text(
+                                            'Pause This Coupon?',
+                                            style: TextStyle(fontSize: size(17), fontWeight: FontWeight.w700, fontFamily: 'Urbanist', color: _dark),
+                                          ),
+                                          SizedBox(height: size(8)),
+                                          Text(
+                                            'Send a pause request to the KUPAN team. Once accepted, this coupon will be paused after 6 hours, and you can resume it anytime.',
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(fontSize: size(13), height: 1.45, color: Colors.grey[700], fontFamily: 'Urbanist'),
+                                          ),
+                                          SizedBox(height: size(14)),
+                                          TextField(
+                                            controller: reasonCtrl,
+                                            maxLines: 2,
+                                            onChanged: (_) {
+                                              if (errorText != null) {
+                                                setDialogState(() => errorText = null);
+                                              }
+                                            },
+                                            decoration: InputDecoration(
+                                              labelText: 'Reason (Required)',
+                                              hintText: 'e.g. Out of stock, store closed...',
+                                              errorText: errorText,
+                                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(size(10))),
+                                              contentPadding: EdgeInsets.symmetric(horizontal: size(12), vertical: size(10)),
                                             ),
-                                          ],
-                                        ),
-                                      ],
+                                          ),
+                                          SizedBox(height: size(18)),
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: OutlinedButton(
+                                                  onPressed: () => Navigator.pop(ctx, null),
+                                                  style: OutlinedButton.styleFrom(
+                                                    padding: EdgeInsets.symmetric(vertical: size(12)),
+                                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
+                                                  ),
+                                                  child: const Text('Cancel', style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600)),
+                                                ),
+                                              ),
+                                              SizedBox(width: size(10)),
+                                              Expanded(
+                                                child: ElevatedButton(
+                                                  onPressed: () {
+                                                    if (reasonCtrl.text.trim().isEmpty) {
+                                                      setDialogState(() => errorText = 'Reason is required');
+                                                      return;
+                                                    }
+                                                    Navigator.pop(ctx, reasonCtrl.text.trim());
+                                                  },
+                                                  style: ElevatedButton.styleFrom(
+                                                    backgroundColor: Colors.orange,
+                                                    padding: EdgeInsets.symmetric(vertical: size(12)),
+                                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
+                                                  ),
+                                                  child: const Text('Send Request', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -624,74 +636,101 @@ class _KupanDetailsScreenState extends State<KupanDetailsScreen> {
                                 _showSevenDayPopup(left);
                                 return;
                               }
-                              final ok = await showDialog<bool>(
+                              final reasonCtrl = TextEditingController();
+                              String? errorText;
+                              final reason = await showDialog<String>(
                                 context: context,
-                                builder: (ctx) => Dialog(
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(20))),
-                                  backgroundColor: Colors.white,
-                                  child: Padding(
-                                    padding: EdgeInsets.all(size(22)),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Container(
-                                          width: size(54),
-                                          height: size(54),
-                                          decoration: BoxDecoration(
-                                            color: Colors.red.withValues(alpha: 0.12),
-                                            shape: BoxShape.circle,
+                                builder: (ctx) => StatefulBuilder(
+                                  builder: (ctx, setDialogState) => Dialog(
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(20))),
+                                    backgroundColor: Colors.white,
+                                    child: Padding(
+                                      padding: EdgeInsets.all(size(22)),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Container(
+                                            width: size(54),
+                                            height: size(54),
+                                            decoration: BoxDecoration(
+                                              color: Colors.red.withValues(alpha: 0.12),
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(Icons.cancel_rounded, color: Colors.red, size: 30),
                                           ),
-                                          child: const Icon(Icons.cancel_rounded, color: Colors.red, size: 30),
-                                        ),
-                                        SizedBox(height: size(14)),
-                                        Text(
-                                          'Cancel This Coupon?',
-                                          style: TextStyle(fontSize: size(17), fontWeight: FontWeight.w700, fontFamily: 'Urbanist', color: _dark),
-                                        ),
-                                        SizedBox(height: size(8)),
-                                        Text(
-                                          'Send a permanent cancel request to the KUPAN team. Once accepted, this coupon will be cancelled after 6 hours and cannot be resumed.',
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(fontSize: size(13), height: 1.45, color: Colors.grey[700], fontFamily: 'Urbanist'),
-                                        ),
-                                        SizedBox(height: size(20)),
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: OutlinedButton(
-                                                onPressed: () => Navigator.pop(ctx, false),
-                                                style: OutlinedButton.styleFrom(
-                                                  padding: EdgeInsets.symmetric(vertical: size(12)),
-                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
-                                                ),
-                                                child: const Text('Keep It', style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600)),
-                                              ),
+                                          SizedBox(height: size(14)),
+                                          Text(
+                                            'Cancel This Coupon?',
+                                            style: TextStyle(fontSize: size(17), fontWeight: FontWeight.w700, fontFamily: 'Urbanist', color: _dark),
+                                          ),
+                                          SizedBox(height: size(8)),
+                                          Text(
+                                            'Send a permanent cancel request to the KUPAN team. Once accepted, this coupon will be cancelled after 6 hours and cannot be resumed.',
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(fontSize: size(13), height: 1.45, color: Colors.grey[700], fontFamily: 'Urbanist'),
+                                          ),
+                                          SizedBox(height: size(14)),
+                                          TextField(
+                                            controller: reasonCtrl,
+                                            maxLines: 2,
+                                            onChanged: (_) {
+                                              if (errorText != null) {
+                                                setDialogState(() => errorText = null);
+                                              }
+                                            },
+                                            decoration: InputDecoration(
+                                              labelText: 'Reason (Required)',
+                                              hintText: 'e.g. Discontinuing offer, store closed...',
+                                              errorText: errorText,
+                                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(size(10))),
+                                              contentPadding: EdgeInsets.symmetric(horizontal: size(12), vertical: size(10)),
                                             ),
-                                            SizedBox(width: size(10)),
-                                            Expanded(
-                                              child: ElevatedButton(
-                                                onPressed: () => Navigator.pop(ctx, true),
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor: Colors.red,
-                                                  padding: EdgeInsets.symmetric(vertical: size(12)),
-                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
+                                          ),
+                                          SizedBox(height: size(18)),
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: OutlinedButton(
+                                                  onPressed: () => Navigator.pop(ctx, null),
+                                                  style: OutlinedButton.styleFrom(
+                                                    padding: EdgeInsets.symmetric(vertical: size(12)),
+                                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
+                                                  ),
+                                                  child: const Text('Keep It', style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600)),
                                                 ),
-                                                child: const Text('Send Request', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                                               ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
+                                              SizedBox(width: size(10)),
+                                              Expanded(
+                                                child: ElevatedButton(
+                                                  onPressed: () {
+                                                    if (reasonCtrl.text.trim().isEmpty) {
+                                                      setDialogState(() => errorText = 'Reason is required');
+                                                      return;
+                                                    }
+                                                    Navigator.pop(ctx, reasonCtrl.text.trim());
+                                                  },
+                                                  style: ElevatedButton.styleFrom(
+                                                    backgroundColor: Colors.red,
+                                                    padding: EdgeInsets.symmetric(vertical: size(12)),
+                                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(size(12))),
+                                                  ),
+                                                  child: const Text('Send Request', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
                               );
-                              if (ok != true) return;
+                              if (reason == null || reason.isEmpty) return;
                               try {
                                 final res = await http.post(
                                   Uri.parse('https://kupan-backend.vercel.app/api/v1/kupan/${kupan.id}/request-action'),
                                   headers: {'Content-Type': 'application/json'},
-                                  body: jsonEncode({'action': 'cancel'}),
+                                  body: jsonEncode({'action': 'cancel', 'reason': reason}),
                                 );
                                 if (res.statusCode == 200 && context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
